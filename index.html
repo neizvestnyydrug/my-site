@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>WorkEkb</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+
+body{
+margin:0;
+background:#0e0e0e;
+font-family:-apple-system, BlinkMacSystemFont, sans-serif;
+color:white;
+}
+
+/* Header */
+
+.header{
+display:flex;
+align-items:center;
+padding:15px;
+}
+
+.avatar{
+width:45px;
+height:45px;
+border-radius:50%;
+background:#444;
+background-size:cover;
+margin-right:10px;
+}
+
+/* Screens */
+
+.screen{
+display:none;
+padding-bottom:70px;
+}
+
+.active{
+display:block;
+}
+
+/* Cards */
+
+.card{
+background:#1a1a1a;
+margin:10px 15px;
+padding:15px;
+border-radius:15px;
+}
+
+/* Buttons */
+
+.button{
+background:#2ea6ff;
+margin:15px;
+padding:15px;
+border-radius:15px;
+text-align:center;
+font-weight:bold;
+}
+
+/* Inputs */
+
+.input{
+width:90%;
+margin:10px;
+padding:12px;
+border-radius:10px;
+border:none;
+background:#1a1a1a;
+color:white;
+font-size:16px;
+}
+
+/* Bottom nav */
+
+.nav{
+position:fixed;
+bottom:0;
+width:100%;
+background:#111;
+display:flex;
+justify-content:space-around;
+padding:10px 0;
+}
+
+.nav div{
+font-size:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- HOME -->
+
+<div id="home" class="screen active">
+
+<div class="header">
+<div class="avatar" id="avatar"></div>
+<div>
+<b id="username">WorkEkb</b><br>
+<small>Работа Екатеринбург</small>
+</div>
+</div>
+
+<div class="card">💰 Баланс: 0 ₽</div>
+
+<div class="card" onclick="openScreen('my')">📄 Мои вакансии</div>
+<div class="card" onclick="openScreen('fav')">❤️ Избранное</div>
+<div class="card">💳 Пополнить баланс</div>
+
+<div class="button" onclick="openScreen('create')">
+➕ Разместить вакансию
+</div>
+
+</div>
+
+<!-- CREATE JOB -->
+
+<div id="create" class="screen">
+
+<div class="header">
+<b>Создание вакансии</b>
+</div>
+
+<input class="input" id="title" placeholder="Название (Продавец)">
+<input class="input" id="salary" placeholder="Зарплата">
+<input class="input" id="desc" placeholder="Описание">
+<input class="input" id="contact" placeholder="Контакт">
+
+<div class="button" onclick="sendJob()">Опубликовать</div>
+
+<div class="button" onclick="openScreen('home')">Назад</div>
+
+</div>
+
+<!-- MY JOBS -->
+
+<div id="my" class="screen">
+
+<div class="header">
+<b>Мои вакансии</b>
+</div>
+
+<div class="card">Пока пусто</div>
+
+<div class="button" onclick="openScreen('home')">Назад</div>
+
+</div>
+
+<!-- FAVORITES -->
+
+<div id="fav" class="screen">
+
+<div class="header">
+<b>Избранное</b>
+</div>
+
+<div class="card">Пока пусто</div>
+
+<div class="button" onclick="openScreen('home')">Назад</div>
+
+</div>
+
+<!-- NAVIGATION -->
+
+<div class="nav">
+<div onclick="openScreen('home')">🏠</div>
+<div onclick="openScreen('create')">➕</div>
+<div onclick="openScreen('my')">📄</div>
+</div>
+
+<script>
+
+const tg = window.Telegram.WebApp;
+
+tg.expand();
+tg.ready();
+
+let user = tg.initDataUnsafe.user;
+
+if(user){
+
+document.getElementById("username").innerText = user.first_name;
+
+if(user.photo_url){
+document.getElementById("avatar").style.backgroundImage = "url('" + user.photo_url + "')";
+}
+
+if(user.username){
+document.getElementById("contact").value = "@" + user.username;
+}
+
+}
+
+function openScreen(id){
+
+document.querySelectorAll('.screen').forEach(s=>{
+s.classList.remove('active')
+})
+
+document.getElementById(id).classList.add('active')
+
+}
+
+function sendJob(){
+
+let title = document.getElementById('title').value
+let salary = document.getElementById('salary').value
+let desc = document.getElementById('desc').value
+let contact = document.getElementById('contact').value
+
+let text =
+`💼 ${title}
+
+💰 ${salary}
+📍 Екатеринбург
+
+📝 ${desc}
+
+📞 ${contact}`
+
+tg.sendData(text)
+
+}
+
+</script>
+
+</body>
+</html>
